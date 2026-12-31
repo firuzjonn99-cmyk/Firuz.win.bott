@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Signal Generator — Firuz haker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:#06131c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;overflow-x:hidden;position:relative}
+#watermark{position:fixed;top:20px;left:20px;z-index:9999;pointer-events:none;font-size:13px;font-weight:800;letter-spacing:1.5px;color:rgba(0,255,170,.55);text-shadow:0 0 8px rgba(0,255,170,.45);text-transform:uppercase;white-space:nowrap}
+.app-container{width:100%;max-width:420px;min-height:100vh;padding:65px 16px 22px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:10}
+.screen{display:none;flex-direction:column;gap:18px;animation:fadeIn .35s ease}.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#0b1e2b;border:1px solid #163347;border-radius:20px;padding:24px 20px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.logo-title{text-align:center;font-size:24px;font-weight:800;letter-spacing:.5px;margin-bottom:6px}.logo-title span{color:#00d27a}
+.subtitle{text-align:center;font-size:13px;color:#7ea0b5;margin-bottom:20px}
+.input-box{width:100%;background:#06131c;border:1.5px solid #1d415a;border-radius:12px;padding:14px 16px;color:#fff;font-size:16px;font-weight:600;outline:none;margin-bottom:14px;text-align:center;letter-spacing:1px}.input-box:focus{border-color:#0088ff}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0077ff,#00b3ff);box-shadow:0 6px 20px rgba(0,136,255,.35);transition:transform .15s,opacity .2s}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-back{background:#132c3d;border:1px solid #1f445c;color:#9ec0d6;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;align-self:flex-start;margin-bottom:8px}
+.scanner-status{display:none;flex-direction:column;align-items:center;gap:12px;margin-top:16px}.scanner-status.active{display:flex}.radar-ring{width:56px;height:56px;border-radius:50%;border:3px solid rgba(0,210,122,.2);border-top-color:#00d27a;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.scan-text{font-size:14px;font-weight:600;color:#00e68a}.progress-bar{width:100%;height:6px;background:#06131c;border-radius:10px;overflow:hidden}.progress-fill{width:0;height:100%;background:linear-gradient(90deg,#0088ff,#00e68a);transition:width .25s linear}
+.user-badge{display:flex;justify-content:space-between;align-items:center;background:#0b1e2b;border:1px solid #163347;padding:12px 16px;border-radius:14px;font-size:13px}.status-dot{display:inline-block;width:8px;height:8px;background:#00e68a;border-radius:50%;margin-right:6px;box-shadow:0 0 8px #00e68a}
+.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.game-card{background:#0b1e2b;border:1.5px solid #183a52;border-radius:18px;padding:18px 12px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}.game-card.available:active{border-color:#00d27a;transform:translateY(-2px)}.game-card.locked{opacity:.5;cursor:not-allowed}.game-icon{font-size:32px;margin-bottom:8px}.game-name{font-size:14px;font-weight:700;margin-bottom:4px}.game-tag{font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(0,210,122,.15);color:#00e68a;font-weight:600;display:inline-block}.game-card.locked .game-tag{background:rgba(126,160,181,.15);color:#8ab0c7}
+.grid-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.selector-box{background:#0b1e2b;border:1px solid #163347;border-radius:14px;padding:12px}.selector-label{font-size:12px;color:#8ab0c7;margin-bottom:8px;text-align:center;font-weight:600}.count-buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.count-btn{background:#06131c;border:1.5px solid #1c3f57;color:#a9c7d9;padding:9px 0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}.count-btn.active{background:linear-gradient(135deg,#00b86b,#00e68a);border-color:#00e68a;color:#04151f;box-shadow:0 0 12px rgba(0,230,138,.4)}
+.signal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#0b1e2b;border:1px solid #163347;border-radius:18px;padding:12px;pointer-events:none}.cell{aspect-ratio:1/1.08;background:#0f2a3b;border:1.5px solid #193f57;border-radius:12px;display:flex;justify-content:center;align-items:center;transition:all .28s ease;position:relative;overflow:hidden}.cell.scanning,.mine-cell.scanning{background:#14384e;border-color:#00aaff;box-shadow:inset 0 0 12px rgba(0,170,255,.45)}.cell.signal-active{background:linear-gradient(145deg,#0d4b37,#0a3326);border-color:#00e68a;box-shadow:0 0 14px rgba(0,230,138,.45),inset 0 0 10px rgba(0,230,138,.2);animation:popIn .35s cubic-bezier(.17,.89,.32,1.49)}@keyframes popIn{0%{transform:scale(.75);opacity:.4}100%{transform:scale(1);opacity:1}}.arrow-svg{width:62%;height:62%;filter:drop-shadow(0 0 6px rgba(0,255,145,.8))}
+/* Mines screen */
+.mines-info{display:flex;gap:10px}.mines-counter{flex:1;background:#292a2e;border:1px solid #414247;border-radius:14px;padding:14px 5px;text-align:center;font-size:20px;font-weight:800}.mines-settings{background:#0b1e2b;border:1px solid #163347;padding:14px;border-radius:15px;text-align:center}.mines-buttons{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}.mine-count{background:#06131c;color:#fff;border:1px solid #35475b;padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}.mine-count.active{background:linear-gradient(135deg,#0879e8,#20a5ff);border-color:#45aaff;box-shadow:0 0 12px rgba(32,165,255,.3)}.mines-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.mine-cell{aspect-ratio:1;background:linear-gradient(145deg,#101c2b,#071321);border-radius:10px;border:1px solid #172b40;display:flex;align-items:center;justify-content:center;font-size:clamp(25px,8vw,35px);overflow:hidden}.mine-cell.star{background:linear-gradient(145deg,#0756a5,#03254b);border-color:#168cff;box-shadow:inset 0 0 16px rgba(25,135,255,.35);animation:popIn .3s ease}.mine-cell.bomb{background:linear-gradient(145deg,#4c1c12,#25100d);border-color:#a63b20;box-shadow:inset 0 0 16px rgba(255,75,30,.2);animation:popIn .3s ease}.mine-cell.star span{filter:drop-shadow(0 0 8px #299cff)}.mine-cell.bomb span{filter:drop-shadow(0 0 8px #ff5722)}.note{font-size:11px;color:#7894aa;text-align:center;line-height:1.5}
+.mines-signal-settings{background:linear-gradient(145deg,#101f30,#091522);border:1px solid #1c3d58;padding:13px;border-radius:15px;text-align:center}
+.mines-signal-buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.mine-signal-count{background:#071421;color:#a9c7d9;border:1px solid #24435c;padding:10px 0;border-radius:10px;font-size:14px;font-weight:800}
+.mine-signal-count.active{color:#fff;background:linear-gradient(135deg,#0879e8,#25aaff);border-color:#65c2ff;box-shadow:0 0 14px rgba(37,170,255,.3)}
+.mine-cell{position:relative;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
+.mine-cell.scanning{transform:scale(.96)}
+.mine-cell.star{animation:mineReveal .48s cubic-bezier(.2,.85,.25,1.25) both}
+@keyframes mineReveal{0%{opacity:0;transform:translateY(8px) scale(.55);filter:blur(4px)}65%{opacity:1;transform:translateY(-2px) scale(1.08);filter:blur(0)}100%{transform:translateY(0) scale(1)}}
+.mines-grid{gap:8px;padding:10px;background:linear-gradient(145deg,#0b1928,#07111d);border:1px solid #18344b;border-radius:18px;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+.mine-cell{background:linear-gradient(145deg,#101f30,#091522);border:1px solid #1a3349;border-radius:11px}
+.mine-cell.star{background:radial-gradient(circle at 50% 35%,#258fff,#0750a0 65%,#052b5a);border-color:#48aaff;box-shadow:0 0 18px rgba(20,130,255,.35),inset 0 0 14px rgba(110,190,255,.2)}
+.mine-cell.star span{font-size:clamp(25px,8vw,36px);filter:drop-shadow(0 3px 7px rgba(0,0,0,.35)) drop-shadow(0 0 8px #55b5ff)}
+.mines-counter small{display:block;font-size:10px;color:#9bb5c8;font-weight:600;margin-top:3px}
+@media(max-height:760px){.app-container{padding-top:55px}.screen{gap:13px}.card{padding:20px 16px}}
+</style>
+</head>
+<body>
+<div id="watermark">Firuz haker</div>
+<div class="app-container">
+  <!-- LOGIN -->
+  <div id="screen-login" class="screen active">
+    <div class="card">
+      <div class="logo-title">1WIN <span>SIGNALS</span></div>
+      <div class="subtitle">Введите ID аккаунта для синхронизации</div>
+      <input type="text" id="accountIdInput" class="input-box" placeholder="Например: 84920145" inputmode="numeric">
+      <button id="loginBtn" class="btn" onclick="startLogin()">Войти</button>
+      <div id="loginScanner" class="scanner-status"><div class="radar-ring"></div><div id="scanStatusText" class="scan-text">Поиск аккаунта...</div><div class="progress-bar"><div id="loginProgress" class="progress-fill"></div></div></div>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="screen-menu" class="screen">
+    <div class="user-badge"><div><span class="status-dot"></span>ID: <strong id="displayUserId">—</strong></div><div style="color:#00e68a;font-weight:700">ONLINE</div></div>
+    <div class="logo-title" style="font-size:20px;margin-bottom:2px">Выберите игру</div>
+    <div class="games-grid">
+      <div class="game-card available" onclick="openGame()"><div class="game-icon">📈</div><div class="game-name">Signal Grid 4×5</div><div class="game-tag">АКТИВНО</div></div>
+      <div class="game-card available" onclick="openMines()"><div class="game-icon">💣</div><div class="game-name">Mines 5×5</div><div class="game-tag">АКТИВНО</div></div>
+      <div class="game-card locked"><div class="game-icon">✈️</div><div class="game-name">Aviator</div><div class="game-tag">СКОРО</div></div>
+      <div class="game-card locked"><div class="game-icon">🚀</div><div class="game-name">Lucky Jet</div><div class="game-tag">СКОРО</div></div>
+      <div class="game-card locked"><div class="game-icon">⚽</div><div class="game-name">Penalty</div><div class="game-tag">СКОРО</div></div>
+    </div>
+  </div>
+
+  <!-- SIGNAL GRID -->
+  <div id="screen-game" class="screen">
+    <div class="grid-header"><button class="btn-back" onclick="goToMenu()">← Меню</button><div style="font-size:13px;color:#7ea0b5;font-weight:600">Signal Grid 4×5</div></div>
+    <div class="selector-box"><div class="selector-label">Количество сигналов (1–7)</div><div class="count-buttons" id="countButtons"></div></div>
+    <div class="signal-grid" id="signalGrid"></div>
+    <button id="getSignalBtn" class="btn" onclick="generateSignals()">Получить сигнал</button>
+    <div class="note">бот может общаться.</div>
+  </div>
+
+  <!-- MINES -->
+  <div id="screen-mines" class="screen">
+    <div class="grid-header"><button class="btn-back" onclick="goToMenu()">← Меню</button><div style="font-size:13px;color:#7ea0b5;font-weight:600">MINES 5×5</div></div>
+    <div class="mines-info"><div class="mines-counter">⭐ <span id="safeCount">5</span><small>Сигналов</small></div><div class="mines-counter">💣 <span id="bombCount">3</span><small>Выбрано мин</small></div></div>
+    <div class="mines-settings"><div class="selector-label">Количество мин</div><div class="mines-buttons">
+      <button class="mine-count" onclick="selectMines(2,this)">2</button><button class="mine-count active" onclick="selectMines(3,this)">3</button><button class="mine-count" onclick="selectMines(4,this)">4</button><button class="mine-count" onclick="selectMines(5,this)">5</button><button class="mine-count" onclick="selectMines(7,this)">7</button>
+    </div></div>
+    <div class="mines-signal-settings"><div class="selector-label">Чандто сигнали нишон дода шавад?</div><div class="mines-signal-buttons" id="mineSignalButtons"></div></div>
+    <div class="mines-grid" id="minesGrid"></div>
+    <button id="minesBtn" class="btn" onclick="generateMines()">Получить сигнал</button>
+    <div class="note">бот может общаться.</div>
+  </div>
+</div>
+
+<script>
+// Watermark animation
+const watermark=document.getElementById('watermark');let wx=20,wy=20,vx=1.1,vy=.85;
+function moveWatermark(){const r=watermark.getBoundingClientRect();const maxW=Math.max(5,innerWidth-r.width-10),maxH=Math.max(5,innerHeight-r.height-10);wx+=vx;wy+=vy;if(wx<=5||wx>=maxW)vx*=-1;if(wy<=5||wy>=maxH)vy*=-1;watermark.style.left=Math.max(5,Math.min(maxW,wx))+'px';watermark.style.top=Math.max(5,Math.min(maxH,wy))+'px';requestAnimationFrame(moveWatermark)}requestAnimationFrame(moveWatermark);
+
+// Navigation
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goToMenu(){showScreen('screen-menu')}
+function openGame(){clearGrid();showScreen('screen-game')}
+function openMines(){resetMines();showScreen('screen-mines')}
+
+// Demo login animation (does not connect to an actual account)
+function startLogin(){const input=document.getElementById('accountIdInput'),idVal=input.value.trim();if(!idVal){input.focus();input.style.borderColor='#ff4d6d';setTimeout(()=>input.style.borderColor='#1d415a',1000);return}const btn=document.getElementById('loginBtn'),scanner=document.getElementById('loginScanner'),statusText=document.getElementById('scanStatusText'),progress=document.getElementById('loginProgress');btn.disabled=true;input.disabled=true;scanner.classList.add('active');const steps=[{t:0,text:'Поиск аккаунта...',p:'20%'},{t:1000,text:'Проверка ID...',p:'50%'},{t:2200,text:'Синхронизация...',p:'80%'},{t:3200,text:'Успешно!',p:'100%'}];steps.forEach(s=>setTimeout(()=>{statusText.textContent=s.text;progress.style.width=s.p},s.t));setTimeout(()=>{document.getElementById('displayUserId').textContent=idVal;btn.disabled=false;input.disabled=false;scanner.classList.remove('active');progress.style.width='0%';showScreen('screen-menu')},4000)}
+
+// Signal Grid 4x5
+let selectedCount=5,isScanning=false;const countButtonsEl=document.getElementById('countButtons');
+for(let i=1;i<=7;i++){const b=document.createElement('button');b.className='count-btn'+(i===selectedCount?' active':'');b.textContent=i;b.onclick=()=>{if(isScanning)return;selectedCount=i;document.querySelectorAll('.count-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active')};countButtonsEl.appendChild(b)}
+const gridEl=document.getElementById('signalGrid'),TOTAL_CELLS=20;for(let i=0;i<TOTAL_CELLS;i++){const c=document.createElement('div');c.className='cell';gridEl.appendChild(c)}
+function clearGrid(){document.querySelectorAll('.cell').forEach(c=>{c.className='cell';c.innerHTML=''})}
+const greenArrowSVG='<svg class="arrow-svg" viewBox="0 0 24 24" fill="none"><path d="M4 17L10 11L13.5 14.5L20 7M20 7H15M20 7V12" stroke="#00ff99" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function generateSignals(){if(isScanning)return;isScanning=true;const btn=document.getElementById('getSignalBtn');btn.disabled=true;btn.textContent='Поиск сигнала...';clearGrid();const cells=[...document.querySelectorAll('.cell')];const scan=setInterval(()=>{cells.forEach(c=>c.classList.remove('scanning'));cells[Math.floor(Math.random()*TOTAL_CELLS)].classList.add('scanning');cells[Math.floor(Math.random()*TOTAL_CELLS)].classList.add('scanning')},110);setTimeout(()=>{clearInterval(scan);cells.forEach(c=>c.classList.remove('scanning'));const indices=Array.from({length:TOTAL_CELLS},(_,i)=>i);for(let i=indices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]]}indices.slice(0,selectedCount).forEach((idx,order)=>setTimeout(()=>{cells[idx].classList.add('signal-active');cells[idx].innerHTML=greenArrowSVG},order*120));setTimeout(()=>{isScanning=false;btn.disabled=false;btn.textContent='Получить сигнал'},selectedCount*120+250)},1600)}
+
+// Mines 5x5 — random demo signals; only selected safe-looking cells are shown
+let mineAmount=3, mineSignalCount=5, minesBusy=false;
+const minesGrid=document.getElementById('minesGrid');
+const mineSignalButtons=document.getElementById('mineSignalButtons');
+
+for(let n=1;n<=7;n++){
+  const b=document.createElement('button');
+  b.className='mine-signal-count'+(n===mineSignalCount?' active':'');
+  b.textContent=n;
+  b.type='button';
+  b.onclick=()=>selectMineSignals(n,b);
+  mineSignalButtons.appendChild(b);
+}
+
+function vibrate(pattern){
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+function shuffle(list){
+  for(let i=list.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [list[i],list[j]]=[list[j],list[i]];
+  }
+  return list;
+}
+function resetMines(){
+  minesBusy=false;
+  minesGrid.innerHTML='';
+  for(let i=0;i<25;i++){
+    const c=document.createElement('div');
+    c.className='mine-cell';
+    minesGrid.appendChild(c);
+  }
+  document.getElementById('minesBtn').disabled=false;
+  document.getElementById('minesBtn').textContent='Получить сигнал';
+  document.getElementById('bombCount').textContent=mineAmount;
+  document.getElementById('safeCount').textContent=mineSignalCount;
+}
+function selectMines(n,btn){
+  if(minesBusy)return;
+  mineAmount=n;
+  document.querySelectorAll('.mine-count').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  resetMines();
+}
+function selectMineSignals(n,btn){
+  if(minesBusy)return;
+  mineSignalCount=n;
+  document.querySelectorAll('.mine-signal-count').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  resetMines();
+}
+function generateMines(){
+  if(minesBusy)return;
+  minesBusy=true;
+  const btn=document.getElementById('minesBtn');
+  btn.disabled=true;
+  btn.textContent='Сканирование поля...';
+  const cells=[...minesGrid.children];
+  cells.forEach(c=>{c.className='mine-cell';c.innerHTML='';});
+
+  // Shuffle all 25 cells, reserve random hidden mine positions,
+  // then reveal only the chosen number of other cells.
+  const shuffled=shuffle(Array.from({length:25},(_,i)=>i));
+  const hiddenBombs=new Set(shuffled.slice(0,mineAmount));
+  const safePositions=shuffled.filter(i=>!hiddenBombs.has(i));
+  const shownPositions=shuffle(safePositions).slice(0,Math.min(mineSignalCount,25-mineAmount));
+
+  let pulse=0;
+  const scan=setInterval(()=>{
+    cells.forEach(c=>c.classList.remove('scanning'));
+    const idx=Math.floor(Math.random()*25);
+    cells[idx].classList.add('scanning');
+    pulse++;
+    if(pulse%3===0) vibrate(12);
+  },115);
+
+  setTimeout(()=>{
+    clearInterval(scan);
+    cells.forEach(c=>c.classList.remove('scanning'));
+
+    shownPositions.forEach((idx,order)=>{
+      setTimeout(()=>{
+        cells[idx].classList.add('star');
+        cells[idx].innerHTML='<span>⭐</span>';
+        vibrate(18);
+      },order*145);
+    });
+
+    setTimeout(()=>{
+      minesBusy=false;
+      btn.disabled=false;
+      btn.textContent='Создать новую раскладку';
+    },shownPositions.length*145+450);
+  },1450);
+}
+resetMines();
+</script>
+</body>
+</html>
